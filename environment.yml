@@ -1,0 +1,14 @@
+name: eyegaze
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - numpy==2.5.5
+      - opencv-contrib-python==5.1.0.95
+      - mediapipe==1.2.3
+      - onnxruntime-gpu==1.26.0
+      - torch==2.7.1+cu128
