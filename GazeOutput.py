@@ -217,7 +217,7 @@ class GazeRenderer:
             face_colors[pupil_faces] = (16, 16, 16)
 
 
-# 逐帧记录左右眼的注视方向和遮挡标记
+# 逐帧记录左右眼在头部与相机坐标系中的注视方向和遮挡标记
 class GazeCsv:
     columns = (
         "left_x",
@@ -228,6 +228,12 @@ class GazeCsv:
         "right_z",
         "left_occluded",
         "right_occluded",
+        "left_camera_x",
+        "left_camera_y",
+        "left_camera_z",
+        "right_camera_x",
+        "right_camera_y",
+        "right_camera_z",
     )
 
     # 创建写入器并写入固定列名
@@ -235,17 +241,21 @@ class GazeCsv:
         self.writer = csv.writer(file)
         self.writer.writerow(self.columns)
 
-    # 先写双眼方向，再写遮挡标记。无人脸时整行留空
+    # 保留原有列顺序，在末尾追加相机坐标方向。无人脸时整行留空
     def write_frame(self, fit: FrameFit | None) -> None:
         if fit is None:
             self.writer.writerow([None] * len(self.columns))
             return
 
-        gaze_directions = (fit.left_eye.direction_head, fit.right_eye.direction_head)
+        eyes = (fit.left_eye, fit.right_eye)
         row = []
-        for direction in gaze_directions:
+        for eye in eyes:
+            direction = eye.direction_head
             row.extend(direction.tolist() if direction is not None else [None] * 3)
-        row.extend(int(direction is None) for direction in gaze_directions)
+        row.extend(int(eye.direction_head is None) for eye in eyes)
+        for eye in eyes:
+            direction = eye.direction_camera
+            row.extend(direction.tolist() if direction is not None else [None] * 3)
         self.writer.writerow(row)
 
 

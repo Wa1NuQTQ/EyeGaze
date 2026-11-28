@@ -14,12 +14,13 @@ class EyeGeometry:
     vertices_head: torch.Tensor
 
 
-# 单眼拟合结果，遮挡时转角和注视方向为空
+# 单眼拟合结果，保存头部与相机坐标系的注视方向，遮挡时转角和方向为空
 @dataclass(frozen=True, eq=False)
 class EyeFit:
     geometry: EyeGeometry
     angles_rad: torch.Tensor | None
     direction_head: torch.Tensor | None
+    direction_camera: torch.Tensor | None
 
 
 # 当前帧的人脸参数与双眼拟合结果
@@ -73,12 +74,14 @@ class FlameFitter:
             left_geometry = previous.left_eye.geometry
             right_geometry = previous.right_eye.geometry
 
-        projection_axes = head_pose[3].exp() * FlameModel.camera_axes(head_pose[:3])[:2]
+        camera_axes = FlameModel.camera_axes(head_pose[:3])
+        scale = head_pose[3].exp()
         translation = head_pose[4:6]
         left_eye = self.eye_fitter.fit_eye(
             "left_eye",
             landmarks.left_eye,
-            projection_axes,
+            camera_axes,
+            scale,
             translation,
             left_geometry,
             tracking.last_left_angles,
@@ -86,7 +89,8 @@ class FlameFitter:
         right_eye = self.eye_fitter.fit_eye(
             "right_eye",
             landmarks.right_eye,
-            projection_axes,
+            camera_axes,
+            scale,
             translation,
             right_geometry,
             tracking.last_right_angles,
@@ -272,14 +276,17 @@ class EyeFitter:
 
     # 有虹膜关键点时拟合单眼并计算三维注视方向
     def fit_eye(
-        self, side, landmarks, axes, translation, geometry, initial_angles
+        self, side, landmarks, camera_axes, scale, translation, geometry, initial_angles
     ):
         if landmarks is None:
-            return EyeFit(geometry, angles_rad=None, direction_head=None)
+            return EyeFit(geometry, None, None, None)
+        projection_axes = scale * camera_axes[:2]
         angles = self.fit_eye_rotation(
-            side, landmarks.iris_xy, axes, translation, geometry, initial_angles
+            side, landmarks.iris_xy, projection_axes, translation, geometry, initial_angles
         )
-        return EyeFit(geometry, angles, self.angles_to_head_direction(angles))
+        direction_head = self.angles_to_head_direction(angles)
+        direction_camera = direction_head @ camera_axes.T
+        return EyeFit(geometry, angles, direction_head, direction_camera)
 
     # 固定头姿，让虹膜圆环的投影贴合检测到的虹膜点
     def fit_eye_rotation(self, side, iris_xy, axes, translation, geometry, initial_angles):

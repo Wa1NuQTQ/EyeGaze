@@ -1,6 +1,6 @@
 # EyeGaze
 
-从普通 RGB 图片或视频中检测人脸和虹膜关键点，拟合 FLAME 人脸及左右眼球，输出每只眼相对于头部的三维注视方向。
+从普通 RGB 图片或视频中检测人脸和虹膜关键点，拟合 FLAME 人脸及左右眼球，输出每只眼在头部坐标系和相机坐标系中的三维注视方向。
 
 ## 创建环境
 
@@ -47,8 +47,9 @@ python EyeGaze.py data/input.mp4 outputs/video
 ### 注视方向CSV
 
 ```csv
-left_x,left_y,left_z,right_x,right_y,right_z,left_occluded,right_occluded
-0.023225240409374237,0.049557726830244064,0.998501181602478,,,,0,1
+left_x,left_y,left_z,right_x,right_y,right_z,left_occluded,right_occluded,left_camera_x,left_camera_y,left_camera_z,right_camera_x,right_camera_y,right_camera_z
 ```
 
-每帧一行，方向是相对于头部的三维单位向量。本例右眼遮挡标记为 `1`，对应的三个方向分量留空。
+`gaze.csv` 每帧一行。`left_x` 至 `right_z` 是头部坐标系中的分量，`left_camera_x` 至 `right_camera_z` 是用该帧头部旋转换算出的相机坐标系分量。两组方向均为三维单位向量。相机坐标系的 X 轴朝画面右方，Y 轴朝画面下方，Z 轴沿镜头朝向指向场景。
+
+单眼遮挡时，对应标记为 `1`，该眼在两个坐标系中的方向均留空。无人脸的帧整行留空。
