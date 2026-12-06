@@ -163,8 +163,11 @@ class EyeLandmarkDetector:
     EYE_SIZE = 128
     IRIS_POINTS = 19
     IRIS_THRESHOLD = 0.4
+    MIN_EYE_APERTURE = 0.22
 
     # 左右以受试者为准，轮廓索引沿用 Face Mesh 的点序。
+    RIGHT_APERTURE_POINTS = [33, 133, 159, 145]
+    LEFT_APERTURE_POINTS = [263, 362, 386, 374]
     RIGHT_CONTOUR = [
         7,
         33,
@@ -230,8 +233,13 @@ class EyeLandmarkDetector:
                 observation.right_iris_xy = right_iris_xy
         return clip
 
-    # 裁剪双眼、预测热图，再把虹膜点换算回原图坐标。
+    # 逐眼判断眼睑开合，对睁眼侧解码虹膜热图。
     def detectFrame(self, frame_bgr, face_xy):
+        right_open = self.isEyeOpen(face_xy, self.RIGHT_APERTURE_POINTS)
+        left_open = self.isEyeOpen(face_xy, self.LEFT_APERTURE_POINTS)
+        if not right_open and not left_open:
+            return None, None
+
         right_center = self.eyeCenter(face_xy, self.RIGHT_CONTOUR)
         left_center = self.eyeCenter(face_xy, self.LEFT_CONTOUR)
 
@@ -247,9 +255,22 @@ class EyeLandmarkDetector:
         outputs = self.model.run(None, inputs)
         right_heatmaps, left_heatmaps = outputs[0]
 
-        right_iris_xy = self.decodeIris(right_heatmaps, size, right_origin, flip=True)
-        left_iris_xy = self.decodeIris(left_heatmaps, size, left_origin, flip=False)
+        right_iris_xy = None
+        left_iris_xy = None
+        if right_open:
+            right_iris_xy = self.decodeIris(right_heatmaps, size, right_origin, flip=True)
+        if left_open:
+            left_iris_xy = self.decodeIris(left_heatmaps, size, left_origin, flip=False)
         return left_iris_xy, right_iris_xy
+
+    # 以上下眼睑距离和内外眼角距离的比值判断同一只眼的开合度。
+    @classmethod
+    def isEyeOpen(cls, face_xy, aperture_points):
+        outer, inner, upper, lower = face_xy[aperture_points]
+        eye_width = np.linalg.norm(outer - inner)
+        lid_gap = np.linalg.norm(upper - lower)
+        is_open = eye_width > 0 and lid_gap > cls.MIN_EYE_APERTURE * eye_width
+        return is_open
 
     # 用眼部轮廓框的中心来定位裁片。
     @staticmethod

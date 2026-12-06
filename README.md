@@ -14,13 +14,15 @@ conda activate eyegaze
 python EyeGaze.py docs/demo/input.mp4 outputs/demo
 ```
 
-一次复核处理一个视频，从同一段里选取九个方向和左右眼遮盖基准。缺少候选的位置留空。
+一次复核处理一个视频。程序用上下眼睑间距与眼角宽度的比值，逐眼估计开合度。开合度大于 22% 且虹膜热图通过置信度筛选时，才拟合该眼的眼位。
+
+九方位从双眼角度齐全的帧中选取，左右眼遮盖基准从同一段视频中选取。缺少候选的位置留空。
 
 ## 输出文件
 
 | 文件 | 内容 |
 | --- | --- |
-| `review.mp4` | 逐帧人脸、眉眼裁图、视线和双眼角度 |
+| `review.mp4` | 逐帧人脸、眉眼裁图、视线箭头和双眼角度。闭眼侧的角度和箭头留空。 |
 | `eyes.png` | 入选方位的眉眼原图 |
 | `gaze.png` | 同一组方位的视线标注图 |
 | `selected.csv` | 方向帧和遮盖基准帧的原片帧号、时间及双眼角度 |
@@ -33,7 +35,7 @@ https://github.com/user-attachments/assets/ae4375ca-c6a0-48d6-a18a-0043090fcffc
 
 ### 对应的复核输出
 
-https://github.com/user-attachments/assets/8b3dc9df-1c05-498f-8999-e7d265b5ca93
+https://github.com/user-attachments/assets/f4bf4e0f-7ed1-40ef-877b-24abca4563e6
 
 ![EyeGaze 保存的眉眼九宫格](docs/demo/eyes.png)
 
