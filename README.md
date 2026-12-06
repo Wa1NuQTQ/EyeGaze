@@ -27,7 +27,13 @@ python EyeGaze.py docs/demo/input.mp4 outputs/demo
 
 ## 公开示例
 
-[复核视频](docs/demo/review.mp4) · [选帧表](docs/demo/selected.csv)
+### 输入视频
+
+https://github.com/user-attachments/assets/ae4375ca-c6a0-48d6-a18a-0043090fcffc
+
+### 对应的复核输出
+
+https://github.com/user-attachments/assets/8b3dc9df-1c05-498f-8999-e7d265b5ca93
 
 ![EyeGaze 保存的眉眼九宫格](docs/demo/eyes.png)
 
