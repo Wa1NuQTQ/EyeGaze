@@ -162,7 +162,7 @@ class FaceLandmarkDetector:
 class EyeLandmarkDetector:
     EYE_SIZE = 128
     IRIS_POINTS = 19
-    IRIS_THRESHOLD = 0.4
+    IRIS_THRESHOLD = 0.65
     MIN_EYE_APERTURE = 0.22
 
     # 左右以受试者为准，轮廓索引沿用 Face Mesh 的点序。
